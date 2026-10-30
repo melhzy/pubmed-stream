@@ -65,7 +65,7 @@ Scan the titles first, choose the articles that bear on the question, read their
 
 ## Obsidian
 
-`pubmed-stream open kg_<topic>` opens a knowledge graph in Obsidian once the researcher has added it with **Open folder as vault**. While Obsidian is running with its command line interface enabled (Settings > General), you can query the open graph. Use the vault's folder name:
+`pubmed-stream open kg_<topic>` opens a knowledge graph in Obsidian once the researcher has added it with **Open folder as vault**. To automate first-time registration, quit Obsidian completely and run `pubmed-stream open kg_<topic> --register`. Obsidian must have been started at least once. This opt-in workaround backs up its private vault registry, preserves existing entries, adds the graph, and launches the app. Do not close the researcher's app without their agreement. While Obsidian is running with its command line interface enabled (Settings > General), you can query the open graph. Use the vault's folder name:
 
 ```bash
 obsidian vault=kg_fmt_parkinson search query=butyrate path=papers total

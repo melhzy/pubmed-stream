@@ -345,9 +345,11 @@ Then start your assistant in the folder: claude, codex or gemini.""",
         "open",
         help="Open a knowledge graph in Obsidian",
         description="Open a knowledge graph's home note in Obsidian. Obsidian must know the folder as a "
-                    "vault: add it once with Open folder as vault.",
+                    "vault: add it once with Open folder as vault, or quit Obsidian and use --register.",
     )
     open_p.add_argument("kg_dir", nargs="?", help="The kg_<topic> folder (default: the only one here)")
+    open_p.add_argument("--register", action="store_true",
+                        help="Register a new vault before opening it (Obsidian must be closed; registry is backed up)")
 
     mcp = subparsers.add_parser(
         "mcp",
@@ -686,7 +688,7 @@ def _run_export(args: argparse.Namespace) -> int:
     return 0
 
 
-def _run_open(kg_dir) -> int:
+def _run_open(kg_dir, register=False) -> int:
     from .obsidian import open_vault
 
     if kg_dir is None:
@@ -696,7 +698,7 @@ def _run_open(kg_dir) -> int:
                   file=sys.stderr)
             return 1
         kg_dir = found[0]
-    opened, message = open_vault(kg_dir)
+    opened, message = open_vault(kg_dir, register=register)
     print(message, file=sys.stdout if opened else sys.stderr)
     return 0 if opened else 1
 
@@ -842,7 +844,7 @@ def main() -> int:
         return _run_search(args)
 
     if args.command == "open":
-        return _run_open(args.kg_dir)
+        return _run_open(args.kg_dir, register=args.register)
 
     if args.command == "init":
         from .assistants import init_folder
