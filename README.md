@@ -1,4 +1,4 @@
-# pubmed-stream: literature searches in PubMed, for researchers and their AI assistants
+# pubmed-stream: PubMed search and PubMed Central full-text download, for researchers and their AI assistants
 
 [![PyPI version](https://img.shields.io/pypi/v/pubmed-stream.svg)](https://pypi.org/project/pubmed-stream/)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
@@ -7,7 +7,17 @@
 
 <!-- mcp-name: io.github.melhzy/pubmed-stream -->
 
-**From a PubMed search to a knowledge graph of the literature.** pubmed-stream downloads full-text articles from PubMed Central, maps the evidence around key papers, and links everything a study collects into an [Obsidian](https://obsidian.md) knowledge graph, where papers connect through citations, similarity and MeSH topics. It is built on NCBI's official E-utilities, works from the command line or Python, and needs nothing beyond `requests`. AI assistants use it too: it is a plugin for **Claude Code** and **Codex**, and an **MCP server** for them and Gemini CLI, so you can ask a research question in plain English and get an answer that cites only papers the assistant downloaded and read.
+**pubmed-stream is an open-source Python library and command-line tool that takes a PubMed search to a knowledge graph of the literature.** It is built on NCBI's official E-utilities API, works from the command line or Python, and needs nothing beyond `requests`. AI assistants use it too: it is a plugin for **Claude Code** and **Codex**, and a PubMed **MCP server** for them and Gemini CLI, so you can ask a research question in plain English and get an answer that cites only papers the assistant downloaded and read.
+
+With it you can:
+
+- **Search PubMed and PubMed Central (PMC)** with field tags and MeSH (Medical Subject Headings), and see how many papers a search finds before downloading anything ([section 2](#2-write-pubmed-searches-that-find-the-right-papers))
+- **Bulk-download full-text articles from PubMed Central** as JSON, with metadata, references and text or JATS XML, and the **PubMed abstracts** of articles without free full text ([section 1](#1-download-full-text-articles-from-pubmed-central))
+- **Export citations** as BibTeX or RIS for Zotero, EndNote and Mendeley ([section 1](#1-download-full-text-articles-from-pubmed-central))
+- **Find the papers that cite a paper**, the papers it cites and the papers PubMed rates as similar, with **retracted papers**, reviews and NIH funding flagged ([section 3](#3-map-the-evidence-around-a-paper-citing-cited-and-similar-articles))
+- **Build a knowledge graph** of a study's literature in [Obsidian](https://obsidian.md), one Markdown note per paper and MeSH concept, linked by citations, similarity and topics ([section 4](#4-build-the-knowledge-graph-of-a-study-in-obsidian))
+- **Give AI assistants PubMed tools** through the MCP server or the plugin, and **summarize abstracts with a local LLM** through Ollama, so nothing leaves your computer ([section 5](#5-use-it-with-ai-assistants-mcp-server-and-plugin-local-models-and-obsidian))
+- **Measure the impact of a retracted paper** through the papers citing it and the papers citing those ([tutorial 8](https://github.com/melhzy/pubmed-stream/blob/main/tutorials/08_retraction_impact.ipynb))
 
 **Documentation: [melhzy.github.io/pubmed-stream](https://melhzy.github.io/pubmed-stream/)**, the tutorials, guides and reference in one searchable website, with every notebook shown with its results.
 
@@ -30,12 +40,12 @@ flowchart LR
 - [Tutorials](#tutorials)
 - [Studies](#studies)
 - [Installation and configuration](#installation-and-configuration)
-- [1. Download full-text articles](#1-download-full-text-articles)
-- [2. Write searches that find the right papers](#2-write-searches-that-find-the-right-papers)
-- [3. Map the evidence around a paper](#3-map-the-evidence-around-a-paper)
-- [4. Build the knowledge graph of a study](#4-build-the-knowledge-graph-of-a-study)
-- [5. Use it with AI assistants (MCP and plugin), local models and Obsidian](#5-use-it-with-ai-assistants-local-models-and-obsidian)
-- [Python API](#python-api)
+- [1. Download full-text articles from PubMed Central](#1-download-full-text-articles-from-pubmed-central)
+- [2. Write PubMed searches that find the right papers](#2-write-pubmed-searches-that-find-the-right-papers)
+- [3. Map the evidence around a paper: citing, cited and similar articles](#3-map-the-evidence-around-a-paper-citing-cited-and-similar-articles)
+- [4. Build the knowledge graph of a study in Obsidian](#4-build-the-knowledge-graph-of-a-study-in-obsidian)
+- [5. Use it with AI assistants (MCP server and plugin), local models and Obsidian](#5-use-it-with-ai-assistants-mcp-server-and-plugin-local-models-and-obsidian)
+- [Python API for PubMed and NCBI E-utilities](#python-api-for-pubmed-and-ncbi-e-utilities)
 - [Troubleshooting](#troubleshooting)
 - [How it works](#how-it-works)
 - [Contributing](#contributing)
@@ -109,7 +119,7 @@ Start your assistant in your research folder with `claude`, `codex` or `gemini`.
 
 > *Is the gut microbiota linked to frailty? Size the search first, download the clinical studies, and summarize the evidence with PMIDs.*
 
-[Section 5](#5-use-it-with-ai-assistants-local-models-and-obsidian) compares the plugin and `init`.
+[Section 5](#5-use-it-with-ai-assistants-mcp-server-and-plugin-local-models-and-obsidian) compares the plugin and `init`.
 
 ### In Python
 
@@ -159,7 +169,7 @@ Research done with pubmed-stream lives in [`studies/`](https://github.com/melhzy
 
 | Study | Page | Question |
 |---|---|---|
-| [Aβ\*56 retraction impact](https://github.com/melhzy/pubmed-stream/blob/main/studies/abeta56_retraction_impact/README.md) | [Open the page](https://melhzy.github.io/pubmed-stream/studies/abeta56_retraction_impact/) | Continues tutorial 8. How far the retracted 2006 *Nature* paper on Aβ\*56 spread through the literature: the 1,240 papers citing it and the 44,957 papers citing those, frozen as tables; a sourced account of what the paper claimed and exactly what was wrong; counts of the claim and its correction in two open language-model training corpora; and probe questions for language models, with the first answers |
+| [Aβ\*56 retraction impact](https://github.com/melhzy/pubmed-stream/blob/main/studies/abeta56_retraction_impact/README.md) | [The interactive Aβ\*56 study page](https://melhzy.github.io/pubmed-stream/studies/abeta56_retraction_impact/) | Continues tutorial 8. How far the retracted 2006 *Nature* paper on Aβ\*56 spread through the literature: the 1,240 papers citing it and the 44,957 papers citing those, frozen as tables; a sourced account of what the paper claimed and exactly what was wrong; counts of the claim and its correction in two open language-model training corpora; and probe questions for language models, with the first answers |
 
 The [studies README](https://github.com/melhzy/pubmed-stream/blob/main/studies/README.md) explains the layout of a study and how to start one.
 
@@ -170,7 +180,7 @@ pip install pubmed-stream                  # the library and the pubmed-stream c
 pip install "pubmed-stream[tutorials]"     # plus jupyter, matplotlib, networkx and pandas for the tutorials
 ```
 
-The AI-assistant, local-model and Obsidian features of [section 5](#5-use-it-with-ai-assistants-local-models-and-obsidian) need version 0.3.0 or later, PubMed abstracts and citation export 0.4.0, reviews by Claude Code, Codex or Gemini CLI (`review --model claude`) 0.4.1, and the Claude Code and Codex plugin, `pubmed_stream.impact`, which tutorial 8 imports, and saving your NCBI API key with `init` 0.4.2, and the MCP server's progress reports and its hidden console window on Windows 0.4.3: `pubmed-stream --version` shows yours, and `pip install --upgrade pubmed-stream` updates it. From a clone, `pip install -e ".[dev]"` installs it in editable mode with pytest and ruff. pubmed-stream needs Python 3.9 or later; its only runtime dependency is [requests](https://pypi.org/project/requests/).
+The AI-assistant, local-model and Obsidian features of [section 5](#5-use-it-with-ai-assistants-mcp-server-and-plugin-local-models-and-obsidian) need version 0.3.0 or later, PubMed abstracts and citation export 0.4.0, reviews by Claude Code, Codex or Gemini CLI (`review --model claude`) 0.4.1, and the Claude Code and Codex plugin, `pubmed_stream.impact`, which tutorial 8 imports, and saving your NCBI API key with `init` 0.4.2, and the MCP server's progress reports and its hidden console window on Windows 0.4.3: `pubmed-stream --version` shows yours, and `pip install --upgrade pubmed-stream` updates it. From a clone, `pip install -e ".[dev]"` installs it in editable mode with pytest and ruff. pubmed-stream needs Python 3.9 or later; its only runtime dependency is [requests](https://pypi.org/project/requests/).
 
 **Set an NCBI API key.** NCBI allows 3 requests per second without a key and 10 with one, so a key makes everything about three times faster. Keys are free: create one under *API Key Management* in the settings of an [NCBI account](https://account.ncbi.nlm.nih.gov/settings/). Save it once, for every folder:
 
@@ -189,7 +199,7 @@ export NCBI_EMAIL="you@example.org"   # PowerShell: $env:NCBI_EMAIL = "you@examp
 
 Every command also accepts `--api-key` and `--email`. pubmed-stream sets its request rate from the key automatically, retries failed requests three times with back-off, and never writes the key to its logs. `--rate-limit SECONDS` slows it down further if needed.
 
-## 1. Download full-text articles
+## 1. Download full-text articles from PubMed Central
 
 `pubmed-stream download` searches PubMed Central directly, so every result is an article with a PMC record, then fetches each one's full-text XML in parallel and saves it as one JSON file. Some publishers do not allow their articles to be downloaded as XML; those are reported as **unavailable** and skipped, rather than saved half-empty.
 
@@ -289,13 +299,13 @@ The format decides what is kept beside the metadata:
 | `--exclude-text` | Leave out the `text` field to save space | included |
 | `--output-dir`, `-o` | Base folder | `./publications` |
 | `--workers N`, `--sequential` | Parallel downloads, or one at a time for unstable networks | 5 workers |
-| `--topic`, `--vault` | Also add the results to a knowledge graph, see [section 4](#4-build-the-knowledge-graph-of-a-study) | off |
+| `--topic`, `--vault` | Also add the results to a knowledge graph, see [section 4](#4-build-the-knowledge-graph-of-a-study-in-obsidian) | off |
 | `--api-key`, `--email`, `--rate-limit`, `--user-agent`, `-v` | NCBI settings and verbose logging | environment |
 | `--quiet` | Print only the summary, without progress | progress shown |
 
 `download` exits with 0 when articles were saved or already present, 1 when the search found nothing, and 2 when every download failed.
 
-## 2. Write searches that find the right papers
+## 2. Write PubMed searches that find the right papers
 
 PMC searches the **full text** of every article, including its reference list, so a plain search such as `gut microbiome frailty` matches thousands of articles that only mention the words in passing. Field tags fix this. In [tutorial 2](https://github.com/melhzy/pubmed-stream/blob/main/tutorials/02_search_strategies.ipynb), five versions of one question range from 7,587 matches with almost no relevant recent results to 66 matches where most are on topic.
 
@@ -317,7 +327,7 @@ Newest 2:
   2026  PMC13641649  PMID 41879259  Alterations in the Gut Microbiota of Cirrhotic Patients With Sarcopenia and PH After TIPS. ...
 ```
 
-## 3. Map the evidence around a paper
+## 3. Map the evidence around a paper: citing, cited and similar articles
 
 A search finds papers by their words. An **evidence neighborhood** starts from one key paper and follows PubMed's links instead: the papers PubMed rates as similar, the papers citing it, and the papers it cites. Each is flagged as a review, retracted or NIH-funded. NLM's [Linked Discoveries](https://linkeddiscoveries.ncbi.nlm.nih.gov/userguide/) web tool shows the same kind of neighborhood but has no API; pubmed-stream builds one from documented E-utilities.
 
@@ -367,9 +377,11 @@ Compared with Linked Discoveries: similarity comes from PubMed's Similar Article
 
 `neighborhood` exits with 0 on success, 1 when the PMID is invalid or not in PubMed, and 2 when NCBI could not be reached. It takes a PubMed ID, the number in a `pubmed.ncbi.nlm.nih.gov/<PMID>/` link or a downloaded article's `metadata.pmid`, not a PMC ID.
 
-## 4. Build the knowledge graph of a study
+## 4. Build the knowledge graph of a study in Obsidian
 
 Downloads and neighborhoods come together in a **knowledge graph**. A study has a topic, the searches that collect its literature, and optionally key papers whose neighborhoods belong in it. `pubmed-stream kg` runs them all and links the results in an Obsidian vault named `kg_<topic>`: a folder of Markdown notes, one per paper, MeSH concept and collection. [Open the graph in Obsidian](#open-the-graph-in-obsidian) to see which papers cite each other and which topics they share.
+
+![A knowledge graph of PubMed papers built by pubmed-stream, in Obsidian's graph view: large dots for papers and MeSH concepts, each downloaded paper surrounded by a burst of small dots for the works it cites](https://raw.githubusercontent.com/melhzy/pubmed-stream/main/tutorials/guides/images/obsidian-graph.png)
 
 ```bash
 pubmed-stream kg "gut microbiome frailty" \
@@ -517,7 +529,7 @@ Limitations to know about:
 - **Many references have no PMID.** Conference papers, preprints and books appear under *Other references*, not in the graph.
 - **Notes are never deleted.** Removing a source leaves its notes in the graph.
 
-## 5. Use it with AI assistants, local models and Obsidian
+## 5. Use it with AI assistants (MCP server and plugin), local models and Obsidian
 
 pubmed-stream connects to the tools researchers now work with: AI assistants that run in a terminal, local models that keep everything on your computer, and Obsidian, where the knowledge graph lives.
 
@@ -530,7 +542,7 @@ flowchart LR
     A -->|"obsidian CLI"| K
 ```
 
-### Use pubmed-stream in Claude Code, Codex and Gemini CLI (MCP)
+### A PubMed MCP server for Claude Code, Codex and Gemini CLI
 
 **How it works.** The MCP server is part of the Python library: the command `pubmed-stream mcp` starts it. There is nothing else to install. An AI assistant starts that command in the background, and from then on it can call pubmed-stream's tools itself, the way you would type its commands. The setup only tells the assistant how to start the server. There are three ways to do that, and they differ only in where the library comes from and which folders have the tools:
 
@@ -603,7 +615,7 @@ To call pubmed-stream on purpose rather than let the assistant choose it:
 
 The ways do not conflict: where the plugin is installed, `init` leaves its server out of the folder, so the tools are not listed twice, and running it again in a folder set up earlier removes the extra one.
 
-### Local models and Obsidian
+### Local LLMs through Ollama, and Obsidian
 
 **Local models.** For questions you would rather not send to a company, `pubmed-stream review` has a model running in [Ollama](https://ollama.com) on your own computer summarize the abstracts you chose; only the PubMed searches leave your computer. The model reads one abstract at a time, at temperature 0, and never sees your question, so it cannot present the question as a finding. pubmed-stream attaches each PubMed ID itself and flags numbers and citations the abstracts do not support.
 
@@ -645,7 +657,7 @@ pubmed-stream review "Does FMT help people with Parkinson's disease?" --id 38686
 
 [Tutorial 7](https://github.com/melhzy/pubmed-stream/blob/main/tutorials/07_ai_assistant.md) walks through real sessions: an assistant going from 4,863 search results to a cited report, Claude Code and Codex using the MCP tools, and what a 1-billion-parameter local model gets right and wrong. A model that small summarizes well but cannot run the searches itself.
 
-## Python API
+## Python API for PubMed and NCBI E-utilities
 
 Everything the commands do is available from `pubmed_stream`:
 
@@ -702,7 +714,7 @@ How a paper spread through the literature is measured by a module of its own, `f
 | The plugin's server did not start | The first start downloads pubmed-stream through uv, which can take longer than the assistant waits: start the assistant again. If it keeps failing, uv is probably not installed |
 | The assistant used other PubMed tools | Claude Code may also have Anthropic's PubMed connector, and either can answer a literature question. Say "use pubmed-stream" when you want the articles saved in your folder, or turn the connector off in your claude.ai settings |
 | A console window opens when a desktop app starts pubmed-stream (Windows) | A desktop app has no console, so Windows opens one for the server, and the app leaves its window on screen. pubmed-stream 0.4.3 and later hides the window as soon as the server starts, so it only flashes; it touches only a console that holds nothing but its own processes, never a terminal's |
-| Results unrelated to the question | The search matched text anywhere in the article; see [section 2](#2-write-searches-that-find-the-right-papers) |
+| Results unrelated to the question | The search matched text anywhere in the article; see [section 2](#2-write-pubmed-searches-that-find-the-right-papers) |
 | `'PMC…' is a PMC ID` | `neighborhood` and `--seed` need the PubMed ID, which downloaded files have in `metadata.pmid` |
 | Few references or citations in a neighborhood | NCBI has citation links only where reference lists were deposited, mostly for PMC articles |
 | Papers without concept links in a graph | PubMed has not indexed them with MeSH yet; rebuild later |
@@ -824,6 +836,20 @@ Maintainers publish new versions by hand. Replace `X.Y.Z` with the new version.
 ## FAQ
 
 **What is the difference between PubMed and PMC?** PubMed indexes the citations and abstracts of over 35 million articles. PubMed Central (PMC) is NCBI's archive of full-text articles, a subset of them. pubmed-stream downloads full text from PMC, and uses PubMed for neighborhoods, MeSH terms and the abstracts of articles whose full text is not free.
+
+**How do I download full-text articles from PubMed Central with Python?** Install it with `pip install pubmed-stream`, then call `search_and_download("your search", max_results=50)`, or run `pubmed-stream download "your search"`. It searches PMC, downloads each article's full-text XML through the E-utilities in parallel, and saves it as JSON with its metadata and references; see [section 1](#1-download-full-text-articles-from-pubmed-central).
+
+**Can it download PDFs?** No. It downloads the full text as XML, which it turns into plain text, metadata and references, the form that text mining, search and AI assistants need. Articles whose publishers withhold the XML, or that PMC has only as PDFs, are reported as *unavailable*; `abstracts` still saves their PubMed abstracts.
+
+**Is there a PubMed MCP server for Claude Code, Codex or Gemini CLI?** Yes: `pubmed-stream mcp` is one. Its tools search PubMed Central, download full texts and abstracts, read them back compactly, map a paper's citations and build a knowledge graph. Install it as a plugin in Claude Code or Codex, or set up a research folder for any of the three with `pubmed-stream init`; see [section 5](#5-use-it-with-ai-assistants-mcp-server-and-plugin-local-models-and-obsidian).
+
+**How do I find the papers that cite a PubMed article?** `pubmed-stream neighborhood <PMID>` lists the papers citing it, the papers it cites and the papers PubMed rates as similar; for many papers at once, `impact.citers_of(pmids)` returns the citing PMIDs of each. PubMed has citation links only where reference lists were deposited, mostly for PMC articles, so its counts can be lower than Google Scholar's.
+
+**Can it tell me whether a paper has been retracted?** Yes. Neighborhoods and knowledge graphs flag every retracted paper, from PubMed's *Retracted Publication* type and linked retraction notices, and `impact.corrections(pmid)` lists a paper's retraction notice, errata and comments. [Tutorial 8](https://github.com/melhzy/pubmed-stream/blob/main/tutorials/08_retraction_impact.ipynb) follows a retracted paper through the literature.
+
+**How do I export PubMed results to Zotero, EndNote or Mendeley?** Download them, then run `pubmed-stream export publications -o review.bib` for BibTeX, or add `--format ris` for RIS, and import the file; in Zotero, with **File > Import**.
+
+**How is it different from Biopython's Entrez module?** `Bio.Entrez` gives you the E-utilities requests themselves. pubmed-stream is built on the same E-utilities, without Biopython, and does the steps of a literature search for you: searching, downloading in parallel within NCBI's rate limits, resuming, parsing JATS XML into text, metadata and references, exporting citations, and building citation neighborhoods and knowledge graphs.
 
 **Does it comply with NCBI's terms?** Yes. It uses the official E-utilities, keeps within NCBI's rate limits, identifies itself with a User-Agent, and sends your contact email when you set one.
 
