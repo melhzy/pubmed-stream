@@ -8,6 +8,10 @@ Notable changes to pubmed-stream. Versions follow [semantic versioning](https://
 
 - `pubmed-stream open kg_<topic> --register` adds a knowledge graph to Obsidian's vaults the first time, so it opens without **Open folder as vault**. Quit Obsidian first: the command refuses to write while Obsidian runs, when it cannot tell whether Obsidian runs, or when the vault registry has a format it does not know. It keeps every existing vault and setting, prints the path of an exact backup of the registry, and reuses a registration made before. `open_vault(kg_dir, register=True)` does the same in Python, and the README, the Obsidian guide and `AGENTS.md` explain it.
 
+### Changed
+
+- The README is easier to find in search engines. Its title and first sentence say what pubmed-stream is, a list of what it does links to each section, the section headings name PubMed Central, the MCP server and the E-utilities, section 4 shows a knowledge graph in Obsidian, and the FAQ answers questions people search for: downloading PMC full text with Python, PDFs, a PubMed MCP server, citing papers, retractions, Zotero and Biopython. The numbered sections have new anchors, such as `#1-download-full-text-articles-from-pubmed-central`.
+
 ## 0.4.4 - 2026-10-23
 
 ### Fixed

@@ -296,7 +296,7 @@ Codex 0.163 ignores a model setting inside a research folder, so pubmed-stream d
 | Make it this folder's default | `pubmed-stream init --review-model llama3.2:3b` |
 | See and get models | `ollama list` shows what you have; `ollama pull llama3.2:3b` downloads one |
 
-Larger local models summarize better but need more memory: a 1-billion-parameter model runs on almost any laptop, while models of 7 billion or more want a recent computer with plenty of memory or a graphics card. The [README](../README.md#5-use-it-with-ai-assistants-local-models-and-obsidian) suggests models for each size of computer.
+Larger local models summarize better but need more memory: a 1-billion-parameter model runs on almost any laptop, while models of 7 billion or more want a recent computer with plenty of memory or a graphics card. The [README](../README.md#5-use-it-with-ai-assistants-mcp-server-and-plugin-local-models-and-obsidian) suggests models for each size of computer.
 
 ---
 
