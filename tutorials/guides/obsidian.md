@@ -23,6 +23,14 @@ pubmed-stream builds a knowledge graph as a folder of linked notes, `kg_<topic>`
 
 Obsidian calls a folder of notes a **vault**. Your knowledge graph is now one. From now on, `pubmed-stream open kg_<topic>` opens it from the terminal, and `pubmed-stream kg ... --open` opens it right after a build.
 
+To automate the first-time folder registration, start Obsidian once if you have just installed it, then quit the app completely and run:
+
+```bash
+pubmed-stream open kg_gut_microbiome_frailty --register
+```
+
+Replace the folder name with your graph's folder. The command preserves existing vaults and settings, saves an exact backup of Obsidian's vault registry, adds the graph, and launches Obsidian on its home note. It prints the backup path. Running it again reuses the existing registration. Obsidian must be closed only when adding a new vault, because the running app could overwrite the registry change. This is an opt-in workaround using Obsidian's private registry format; if the registry cannot be read safely, use **Open folder as vault** instead. To undo a registration, quit Obsidian and restore the printed backup before making further vault changes.
+
 ## The home note
 
 Open **PubMed Stream** in the file list on the left. It is the graph's front page: how many papers and concepts it holds, a link to each collection, and the most connected concepts. Click any link to follow it.

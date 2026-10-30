@@ -2,6 +2,12 @@
 
 Notable changes to pubmed-stream. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- `pubmed-stream open kg_<topic> --register` adds a knowledge graph to Obsidian's vaults the first time, so it opens without **Open folder as vault**. Quit Obsidian first: the command refuses to write while Obsidian runs, when it cannot tell whether Obsidian runs, or when the vault registry has a format it does not know. It keeps every existing vault and setting, prints the path of an exact backup of the registry, and reuses a registration made before. `open_vault(kg_dir, register=True)` does the same in Python, and the README, the Obsidian guide and `AGENTS.md` explain it.
+
 ## 0.4.4 - 2026-10-23
 
 ### Fixed

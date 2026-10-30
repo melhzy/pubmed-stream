@@ -62,8 +62,11 @@ pubmed-stream export publications -o frailty.bib
 # Map the evidence around one paper: similar, citing and cited papers, with retractions flagged
 pubmed-stream neighborhood 31319564
 
-# Build a study's knowledge graph in ./kg_gut_microbiome_frailty, then open it in Obsidian
+# Build a study's knowledge graph in ./kg_gut_microbiome_frailty
 pubmed-stream kg "gut microbiome frailty" -q '"gut microbiota"[Title] AND frailty[Title/Abstract]' --seed 31319564
+
+# First add the folder in Obsidian with Open folder as vault, or use the automatic setup below.
+# After that, open the graph's home note from the terminal:
 pubmed-stream open kg_gut_microbiome_frailty
 
 # Summarize the 10 newest abstracts and save the summaries in the knowledge graph. --model picks who
@@ -75,6 +78,8 @@ pubmed-stream review "Is the gut microbiota linked to frailty?" --limit 10 --mod
 
 # Or ask in plain English and let Claude Code, Codex or Gemini CLI run all of this: see below
 ```
+
+For automatic first-time Obsidian setup with `--register`, see [Open the graph in Obsidian](#open-the-graph-in-obsidian). That section also explains how to use the updated source if your installed command does not yet support the option.
 
 ### With an AI assistant: Claude Code, Codex or Gemini CLI
 
@@ -364,7 +369,7 @@ Compared with Linked Discoveries: similarity comes from PubMed's Similar Article
 
 ## 4. Build the knowledge graph of a study
 
-Downloads and neighborhoods come together in a **knowledge graph**. A study has a topic, the searches that collect its literature, and optionally key papers whose neighborhoods belong in it. `pubmed-stream kg` runs them all and links the results in an Obsidian vault named `kg_<topic>`: a folder of Markdown notes, one per paper, MeSH concept and collection. Open it in Obsidian with **Open folder as vault**, and the graph view shows which papers cite each other and which topics they share.
+Downloads and neighborhoods come together in a **knowledge graph**. A study has a topic, the searches that collect its literature, and optionally key papers whose neighborhoods belong in it. `pubmed-stream kg` runs them all and links the results in an Obsidian vault named `kg_<topic>`: a folder of Markdown notes, one per paper, MeSH concept and collection. [Open the graph in Obsidian](#open-the-graph-in-obsidian) to see which papers cite each other and which topics they share.
 
 ```bash
 pubmed-stream kg "gut microbiome frailty" \
@@ -383,6 +388,34 @@ pubmed-stream kg "gut microbiome frailty"                                # rebui
 ```
 
 `download` and `neighborhood` can join a study too: with `--topic "gut microbiome frailty"`, their search or seed is recorded like one made with `kg`. A bare `--vault` names the graph after the query or the neighborhood instead, and `--vault DIR` or `--kg-dir DIR` picks any folder. Obsidian links notes only inside one vault, so give every search of a study the same topic.
+
+### Open the graph in Obsidian
+
+Install [Obsidian](https://obsidian.md) and start it at least once. For automatic first-time registration, quit Obsidian completely (on macOS, use **Obsidian → Quit Obsidian**, or **Cmd+Q**), then run this from your research folder:
+
+```bash
+pubmed-stream open kg_gut_microbiome_frailty --register
+```
+
+Replace the example folder name with your graph's folder. The command adds it to Obsidian's vault registry and opens `PubMed Stream.md`. It preserves existing vaults and settings and prints the path to an exact registry backup. Registration uses Obsidian's private registry format; the command refuses to write if Obsidian is running, its process status cannot be checked, or the registry has an unfamiliar format. Running it again reuses the existing registration.
+
+**Check that your command supports registration:** run `pubmed-stream open --help` and look for `--register`. Your installed command may still use a different copy of pubmed-stream. If the option is missing, run the updated source directly from the `pubmed-stream` repository folder, using the full path to your graph:
+
+```bash
+python -m pubmed_stream open "/absolute/path/to/kg_gut_microbiome_frailty" --register
+```
+
+Alternatively, run `python -m pip install -e .` from that repository folder to use the checkout as your installed package, then return to your research folder and use `pubmed-stream open` normally.
+
+**Manual setup:** in Obsidian, choose **Open folder as vault** and select the `kg_<topic>` folder itself—the folder containing `PubMed Stream.md` and `papers/`. This also works if automatic registration is unavailable.
+
+After either setup, open the graph at any time with:
+
+```bash
+pubmed-stream open kg_gut_microbiome_frailty
+```
+
+Obsidian can stay running for later opens. If there is exactly one `kg_*` folder in the current directory, `pubmed-stream open` finds it without a folder argument. Once registered, `pubmed-stream kg ... --open` also opens the graph after a build. See the [Obsidian guide](tutorials/guides/obsidian.md) for browsing papers, using the graph view and adding your notes.
 
 ### What the graph contains
 
@@ -608,7 +641,7 @@ pubmed-stream review "Does FMT help people with Parkinson's disease?" --id 38686
 | `codex`, `codex:<model>` | Codex | OpenAI |
 | `gemini`, `gemini:<model>` | Gemini CLI | Google |
 
-**Obsidian.** Every knowledge graph has property types for Obsidian and `Papers.base`, a Bases table of all papers with views for full texts, reviews, retracted papers and your `#to-read` list. `pubmed-stream open kg_<topic>` opens it, and with Obsidian's [command line](https://obsidian.md/help/cli) switched on, an assistant can query it: `obsidian vault=kg_<topic> base:query path=Papers.base view="Reading list"`.
+**Obsidian.** Every knowledge graph has property types for Obsidian and `Papers.base`, a Bases table of all papers with views for full texts, reviews, retracted papers and your `#to-read` list. [Register and open the graph](#open-the-graph-in-obsidian) once, then use `pubmed-stream open kg_<topic>` on later visits. With Obsidian's [command line](https://obsidian.md/help/cli) switched on, an assistant can query the vault: `obsidian vault=kg_<topic> base:query path=Papers.base view="Reading list"`.
 
 [Tutorial 7](https://github.com/melhzy/pubmed-stream/blob/main/tutorials/07_ai_assistant.md) walks through real sessions: an assistant going from 4,863 search results to a cited report, Claude Code and Codex using the MCP tools, and what a 1-billion-parameter local model gets right and wrong. A model that small summarizes well but cannot run the searches itself.
 
@@ -634,7 +667,7 @@ Everything the commands do is available from `pubmed_stream`:
 | `most_cited(path, n=10)` | The works the downloaded articles cite most | list of dicts |
 | `review(question, path, ids, model, answer=False, ...)` | Summaries by a local model through Ollama, or by `claude`, `codex` or `gemini`, with checks | `Review` |
 | `init_folder(folder)` | Instructions and MCP settings for Claude Code, Codex and Gemini CLI | list of actions |
-| `open_vault(kg_dir)` | Open a knowledge graph in Obsidian | `(opened, message)` |
+| `open_vault(kg_dir, register=False)` | Open a knowledge graph; `register=True` first adds an unknown vault while Obsidian is closed, backing up its registry | `(opened, message)` |
 | `esearch_pmc(term, max_results, api_key, session, rate_limiter)` | One PMC search: IDs and total count | `(ids, total)` |
 | `esummary_pmc(pmcids, api_key, session, rate_limiter)` | Titles, journals, years and identifiers of PMC articles | list of dicts |
 | `efetch_pmc(pmcid, out_dir, fmt, api_key, session, rate_limiter)` | Download one article | `(ok, status)` |
@@ -673,6 +706,10 @@ How a paper spread through the literature is measured by a module of its own, `f
 | `'PMC…' is a PMC ID` | `neighborhood` and `--seed` need the PubMed ID, which downloaded files have in `metadata.pmid` |
 | Few references or citations in a neighborhood | NCBI has citation links only where reference lists were deposited, mostly for PMC articles |
 | Papers without concept links in a graph | PubMed has not indexed them with MeSH yet; rebuild later |
+| `Obsidian does not know this knowledge graph yet` | Quit Obsidian and rerun with `--register`, or add the folder with **Open folder as vault**; see [first-time setup](#open-the-graph-in-obsidian) |
+| `unrecognized arguments: --register` | Your installed command lacks this option. Run the updated source or install the checkout as described in [first-time setup](#open-the-graph-in-obsidian) |
+| Registration asks you to quit Obsidian | Quit the application completely; closing its window may leave it running. Registered vaults can be opened while Obsidian is running |
+| Obsidian's vault registry was not found or has an unfamiliar format | Start Obsidian once and quit it, then retry. If registration still fails, use **Open folder as vault** |
 
 Problems with installing Python, Jupyter, Colab or Obsidian are covered in the [troubleshooting guide for beginners](https://github.com/melhzy/pubmed-stream/blob/main/tutorials/guides/troubleshooting.md).
 
