@@ -27,10 +27,10 @@ def test_registration_preserves_registry_and_is_idempotent(setup_vault):
     before = config.read_bytes()
     backup = obsidian.register_vault(vault, config)
     assert backup.read_bytes() == before
-    after = json.loads(config.read_text())
+    after = json.loads(config.read_text(encoding="utf-8"))
     assert after["other-setting"] == original["other-setting"]
     assert after["vaults"]["existing"] == original["vaults"]["existing"]
-    additions = set(after["vaults"]) - {"existing"}
+    additions = set(after["vaults"] ) - {"existing"}
     assert len(additions) == 1
     key = additions.pop()
     assert len(key) == 16 and int(key, 16) >= 0
@@ -41,7 +41,7 @@ def test_registration_preserves_registry_and_is_idempotent(setup_vault):
 
 
 @pytest.mark.parametrize("contents", ['bad json', '[]', '{}', '{"vaults": []}',
-                                     '{"vaults": {"a": {"path": 42}}}'])
+                                      '{"vaults": {"a": {"path": 42}}}'])
 def test_invalid_registry_is_not_overwritten(setup_vault, contents):
     vault, config, _ = setup_vault
     config.write_text(contents)
@@ -82,12 +82,12 @@ def test_concurrent_registry_change_is_preserved(setup_vault, monkeypatch):
     def check():
         calls.append(True)
         if len(calls) == 2:
-            config.write_text('{"vaults": {}, "new-setting": true}')
+            config.write_text('{"vaults": {}, "new-setting": true}', encoding="utf-8")
 
     monkeypatch.setattr(obsidian, "_require_obsidian_closed", check)
     with pytest.raises(ValueError, match="changed during registration"):
         obsidian.register_vault(vault, config)
-    assert json.loads(config.read_text())["new-setting"] is True
+    assert json.loads(config.read_text(encoding="utf-8"))["new-setting"] is True
     assert not list(config.parent.glob(".pubmed-stream-*"))
 
 
